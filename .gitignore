@@ -25,6 +25,8 @@ tests/data/copy.avi
 dist/
 build/
 *.zip
+# 安装器构建中间产物（成品通过 Release 分发）
+dist/inst/_build/
 check_report.txt
 config.preview.json
 config.calib.json

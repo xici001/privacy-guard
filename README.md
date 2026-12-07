@@ -118,6 +118,10 @@ privacy/
 ├── requirements.txt
 ├── setup.bat                    # 一键建虚拟环境 + 装依赖
 ├── build_exe.bat                # 打包免安装 exe + zip
+├── build_installer.bat          # 打包安装包（Inno Setup 分支）
+├── installer/privacy_guard.iss  # Inno Setup 安装脚本
+├── tools/                       # 构建脚本（安装包、校验）
+├── USAGE.md                     # 使用说明书（面向普通用户）
 ├── run.bat                      # 静默启动（推荐双击）
 ├── run_console.bat              # 带控制台启动，便于看日志
 ├── run.pyw                      # 供 run.bat / 开机自启调用
@@ -128,13 +132,45 @@ privacy/
 
 ## 5. 安装与启动
 
+> 📖 **完整使用手册（面向普通用户）见 [USAGE.md](USAGE.md)**：安装截图、托盘菜单、设置逐项说明、阈值校准、故障排查、卸载清理。
+
+### 方式 A：安装包（推荐）
+
+下载 `PrivacyGuard-Setup.exe`（见 [Releases](../../releases)），双击安装：
+
+- 默认装到 `%LOCALAPPDATA%\Programs\Privacy Guard`，普通用户即可，无需管理员；
+- 可选创建桌面快捷方式、开机自启；
+- 可写入卸载信息，之后在「设置 → 应用」里可卸载；
+- 首次启动约 10~20 秒解压（约 230 MB 程序文件）。
+
+### 方式 B：免安装便携版
+
+把 `PrivacyGuard` 文件夹整个复制到任意位置（U 盘也行），双击 `PrivacyGuard.exe`。
+
+```
+PrivacyGuard\
+├── PrivacyGuard.exe     ← 双击启动（无控制台，托盘常驻）
+├── _internal\           ← 运行时、OpenCV、模型（不要删）
+├── config.example.json
+└── README.md
+```
+
+- 首次运行会在 exe 旁边生成 `config.json`、`logs\`、`owner_profile.npz`；
+- 想换机器：把整个文件夹复制过去即可，配置和主人档案一起带走；
+- 环境自检：`PrivacyGuard.exe --check`，结果写入同目录 `check_report.txt`（窗口程序没有控制台）；
+- 便携包也放在 Releases 的 `PrivacyGuard-portable.zip`。
+
+> exe 由 PyInstaller 生成，首次启动约 1~3 秒；部分杀软可能对"无签名的摄像头程序"敏感，需要时把文件夹加入白名单。
+
+### 方式 C：从源码运行（开发者）
+
 要求：Windows 10/11 64 位、Python 3.9+（本机在 Python 3.15.2 + OpenCV 5.1 上验证）。
 
 ```bat
 :: 1) 首次安装依赖（只需一次）
 setup.bat
 
-:: 2) 启动（无控制台窗口，托盘出现绿色盾牌）
+:: 2) 启动（无控制台窗口，托盘出现圆形图标）
 run.bat
 
 :: 想边看日志边用：
@@ -151,26 +187,6 @@ python -m venv .venv
 ```
 
 模型已经放在 `models/` 里，离线可用。若模型缺失，`--check` 会明确指出。
-
-### 免安装 exe（推荐给不想装 Python 的机器）
-
-打包产物在 `dist\PrivacyGuard\`，整个文件夹拷到任意位置即可运行，不需要安装：
-
-```
-dist\PrivacyGuard\
-├── PrivacyGuard.exe     ← 双击启动（无控制台，托盘常驻）
-├── _internal\           ← 运行时、OpenCV、模型（不要删）
-├── config.example.json
-└── README.md
-```
-
-- 首次运行会在 exe 旁边生成 `config.json`、`logs\`、`owner_profile.npz`；
-- 想换机器：把整个 `PrivacyGuard` 文件夹复制过去即可，配置和主人档案一起带走；
-- 环境自检：`PrivacyGuard.exe --check`，结果写入同目录 `check_report.txt`（窗口程序没有控制台）；
-- 也可以直接使用打包好的压缩包 `dist\PrivacyGuard-portable.zip`；
-- 重新打包：双击 `build_exe.bat`（需要先 `setup.bat`）。
-
-> exe 由 PyInstaller 生成，首次启动约 1~3 秒；部分杀软可能对“无签名的摄像头程序”敏感，需要时把文件夹加入白名单。
 
 ---
 
@@ -422,7 +438,7 @@ python -m privacy_guard --enroll-images 某个照片目录        # 用照片离
 
 ---
 
-## 13. 打包成免安装 exe
+## 13. 打包（exe / 便携包 / 安装包）
 
 双击 `build_exe.bat`，或手动：
 
@@ -443,6 +459,34 @@ python -m privacy_guard --enroll-images 某个照片目录        # 用照片离
 - 图标来自 `assets/privacy_guard_round.ico`（圆形透明底，由 `D:\tool\图标\图标.jpg` 转换，避免快捷方式出现黑方块）；
 - 移动文件夹后，开机自启需要重新勾选（注册表里存的是旧路径）；
 - 打包体积约 230 MB（OpenCV + 模型占大头），压缩后约 90 MB。
+
+### 13.1 免安装版（one-folder）
+
+双击 `build_exe.bat`，或手动：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pyinstaller
+.\.venv\Scripts\python.exe -m PyInstaller privacy_guard.spec --noconfirm --clean
+```
+
+产物：`dist\PrivacyGuard\`（exe + `_internal\`）与 `dist\PrivacyGuard-portable.zip`。
+
+### 13.2 安装包（推荐分发给别人）
+
+双击 **`build_installer.bat`**，或手动：
+
+```powershell
+.\.venv\Scripts\python.exe tools\build_installer.py
+```
+
+产物：`dist\inst\PrivacyGuard-Setup.exe`（约 127 MB，单文件）。
+
+安装器是自解压式：不依赖 Inno Setup / NSIS，运行时提供图形界面，可选择安装目录（默认当前用户目录，免管理员）、是否建桌面快捷方式、是否开机自启，并写入卸载信息 + 生成 `uninstall.bat`。
+
+- 构建时会把 `dist\PrivacyGuard\` 打成 `payload.zip` 作为资源嵌进 exe，所以**必须先跑 `build_exe.bat`**；
+- 验证：`.\.venv\Scripts\python.exe tools\verify_installer.py`（临时目录静默解压 + `--check` 冒烟，不动注册表）。
+
+如果本机装了 Inno Setup 6，也可以用 `build_installer.bat` 里的 Inno 分支（`installer\privacy_guard.iss`），产物在 `dist\inst\PrivacyGuard-Setup.exe`，功能等价、体积略小。
 
 ---
 
@@ -473,6 +517,7 @@ Windows 会把新图标收进“隐藏的图标”折叠区，点任务栏小箭
 - 人脸检测：[YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)，来自 OpenCV Zoo，Apache-2.0；
 - 人脸识别：[SFace](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface)，来自 OpenCV Zoo，Apache-2.0；
 - 运行时：OpenCV、NumPy、Pillow、pystray、pynput、mss，均为各自项目的开源许可。
+
 
 
 
