@@ -136,7 +136,7 @@ privacy/
 
 ### 方式 A：安装包（推荐）
 
-下载 `PrivacyGuard-Setup.exe`（见 [Releases](../../releases)），双击安装：
+下载 `PrivacyGuard-Setup.exe`（[最新 Release](https://github.com/xici001/privacy-guard/releases/latest)），双击安装：
 
 - 默认装到 `%LOCALAPPDATA%\Programs\Privacy Guard`，普通用户即可，无需管理员；
 - 可选创建桌面快捷方式、开机自启；
@@ -158,7 +158,7 @@ PrivacyGuard\
 - 首次运行会在 exe 旁边生成 `config.json`、`logs\`、`owner_profile.npz`；
 - 想换机器：把整个文件夹复制过去即可，配置和主人档案一起带走；
 - 环境自检：`PrivacyGuard.exe --check`，结果写入同目录 `check_report.txt`（窗口程序没有控制台）；
-- 便携包也放在 Releases 的 `PrivacyGuard-portable.zip`。
+- 便携包也在 Releases 页：`PrivacyGuard-portable.zip`。
 
 > exe 由 PyInstaller 生成，首次启动约 1~3 秒；部分杀软可能对"无签名的摄像头程序"敏感，需要时把文件夹加入白名单。
 
@@ -517,6 +517,7 @@ Windows 会把新图标收进“隐藏的图标”折叠区，点任务栏小箭
 - 人脸检测：[YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)，来自 OpenCV Zoo，Apache-2.0；
 - 人脸识别：[SFace](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface)，来自 OpenCV Zoo，Apache-2.0；
 - 运行时：OpenCV、NumPy、Pillow、pystray、pynput、mss，均为各自项目的开源许可。
+
 
 
 

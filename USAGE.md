@@ -38,7 +38,7 @@
 
 ### 方式 A：安装包（推荐）
 
-1. 从应用目录运行 `PrivacyGuard-Setup.exe`（从 GitHub Releases 下载的同一文件）；
+1. 从 [Releases](https://github.com/xici001/privacy-guard/releases/latest) 下载并运行 `PrivacyGuard-Setup.exe`；
 2. 选择安装位置（默认 `%LOCALAPPDATA%\Programs\Privacy Guard`，普通用户即可安装，无需管理员）；
 3. 勾选「创建桌面快捷方式」，按需勾选「开机自动启动」；
 4. 点「开始安装」，等待约 10~20 秒；
@@ -318,3 +318,4 @@ PrivacyGuard.exe --simulate-alert       # 模拟一次告警（预览遮挡效�
 PrivacyGuard.exe --calibrate            # 启动时打开阈值校准窗口
 PrivacyGuard.exe --version              # 版本号
 ```
+
