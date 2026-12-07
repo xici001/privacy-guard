@@ -1,0 +1,11 @@
+# Privacy Guard 运行依赖（Windows 10/11 64 位，Python 3.9+）
+# 已在 Python 3.15.2 + opencv-python 5.1.0.95 + numpy 2.5.5 上验证。
+opencv-python>=4.9,<6
+numpy>=1.26
+pillow>=10.0
+pystray>=0.19
+pynput>=1.7.6
+mss>=9.0
+
+# 可选：运行测试
+pytest>=8.0
